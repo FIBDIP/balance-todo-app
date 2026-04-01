@@ -1,0 +1,13 @@
+{
+  "name": "balance-todo-tma",
+  "version": "1.0.0",
+  "description": "Balance To-Do — Telegram Mini App",
+  "main": "bot.js",
+  "scripts": {
+    "bot": "node bot.js",
+    "dev": "npx serve ."
+  },
+  "dependencies": {
+    "telegraf": "^4.16.3"
+  }
+}

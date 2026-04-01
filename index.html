@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Balance — Ежедневник</title>
+  <meta name="description" content="Минималистичный планировщик задач в Telegram">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app" id="app">
+
+    <!-- ═══════ VIEW: Tasks ═══════ -->
+    <div class="view active" id="view-tasks">
+
+      <!-- Header -->
+      <header class="top-bar">
+        <div>
+          <p class="greeting" id="greeting">Привет 👋</p>
+          <h1 class="view-title" id="task-date-title">Сегодня</h1>
+        </div>
+        <div class="top-bar-right">
+          <div class="streak-badge" id="streak-badge" style="display:none">
+            <span class="streak-fire">🔥</span>
+            <span class="streak-num" id="streak-num">0</span>
+          </div>
+          <button class="btn-icon" id="btn-search" aria-label="Поиск">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search bar (hidden by default) -->
+      <div class="search-bar" id="search-bar">
+        <input type="text" id="search-input" placeholder="Найти задачу..." autocomplete="off">
+        <button class="btn-icon" id="btn-search-close" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Search results -->
+      <div class="search-results" id="search-results" style="display:none"></div>
+
+      <!-- Week Stats Mini -->
+      <div class="week-stats" id="week-stats">
+        <div class="week-bars" id="week-bars"></div>
+        <div class="week-label" id="week-label">Загрузка...</div>
+      </div>
+
+      <!-- Date Strip -->
+      <div class="date-strip-wrapper">
+        <div class="date-strip" id="date-strip"></div>
+      </div>
+
+      <!-- Overdue Banner -->
+      <div class="overdue-banner" id="overdue-banner" style="display:none">
+        <div class="overdue-banner-content">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span id="overdue-text">0 просроченных задач</span>
+        </div>
+        <button class="btn-text-sm" id="btn-show-overdue">Показать</button>
+      </div>
+
+      <!-- Task List -->
+      <div class="task-sections" id="task-sections"></div>
+
+      <!-- Empty state -->
+      <div class="empty" id="empty-tasks" style="display:none">
+        <div class="empty-icon">📝</div>
+        <p>Нет задач на этот день</p>
+        <button class="btn-text" id="btn-add-first">Добавить первую</button>
+      </div>
+
+    </div>
+
+    <!-- ═══════ VIEW: History ═══════ -->
+    <div class="view" id="view-history">
+      <header class="top-bar">
+        <div>
+          <h1 class="view-title">История</h1>
+          <p class="view-subtitle" id="history-subtitle">Выполненные задачи</p>
+        </div>
+        <button class="btn-icon" id="btn-clear-history" aria-label="Очистить">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+        </button>
+      </header>
+
+      <!-- History stats -->
+      <div class="history-stats" id="history-stats"></div>
+
+      <div class="history-list" id="history-list"></div>
+      <div class="empty" id="empty-history" style="display:none">
+        <div class="empty-icon">✨</div>
+        <p>История пуста</p>
+      </div>
+    </div>
+
+    <!-- ═══════ ADD / EDIT TASK MODAL ═══════ -->
+    <div class="modal-overlay" id="modal-overlay">
+      <div class="modal" id="modal-add">
+        <div class="modal-handle"></div>
+        <h2 class="modal-title" id="modal-title">Новая задача</h2>
+
+        <!-- Task text -->
+        <div class="form-group">
+          <input type="text" id="input-task-text" class="form-input" placeholder="Что нужно сделать?" autocomplete="off" required>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group">
+          <textarea id="input-task-notes" class="form-input form-textarea" placeholder="Заметка (необязательно)" rows="2"></textarea>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label class="form-label">Категория</label>
+          <div class="chip-group" id="chip-category">
+            <button class="chip active" data-value="study">📚 Учеба</button>
+            <button class="chip" data-value="sport">🏋️ Спорт</button>
+            <button class="chip" data-value="games">🎮 Игры</button>
+            <button class="chip" data-value="rest">🧘 Отдых</button>
+            <button class="chip" data-value="work">💼 Работа</button>
+            <button class="chip" data-value="home">🏠 Дом</button>
+            <button class="chip" data-value="shopping">🛒 Покупки</button>
+            <button class="chip" data-value="health">❤️ Здоровье</button>
+            <button class="chip" data-value="friends">👥 Друзья</button>
+            <button class="chip" data-value="hobby">🎨 Хобби</button>
+          </div>
+        </div>
+
+        <!-- Date + Priority row -->
+        <div class="form-row">
+          <div class="form-group form-group-half">
+            <label class="form-label">Дата</label>
+            <input type="date" id="input-task-date" class="form-input form-input-date">
+          </div>
+          <div class="form-group form-group-half">
+            <label class="form-label">Приоритет</label>
+            <div class="chip-group" id="chip-priority">
+              <button class="chip" data-value="low">Низкий</button>
+              <button class="chip active" data-value="medium">Средний</button>
+              <button class="chip" data-value="high">Высокий</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recurring -->
+        <div class="form-group">
+          <label class="form-label">Повтор</label>
+          <div class="chip-group" id="chip-recurring">
+            <button class="chip active" data-value="none">Нет</button>
+            <button class="chip" data-value="daily">Каждый день</button>
+            <button class="chip" data-value="weekdays">По будням</button>
+            <button class="chip" data-value="weekly">Раз в неделю</button>
+          </div>
+        </div>
+
+        <!-- Subtasks -->
+        <div class="form-group">
+          <label class="form-label">Подзадачи</label>
+          <div class="subtask-list" id="modal-subtasks"></div>
+          <div class="subtask-add">
+            <input type="text" id="input-subtask" class="form-input form-input-sm" placeholder="Добавить шаг..." autocomplete="off">
+            <button class="btn-icon-sm" id="btn-add-subtask" aria-label="Добавить подзадачу">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="modal-actions">
+          <button class="btn-secondary" id="btn-cancel-task">Отмена</button>
+          <button class="btn-primary" id="btn-save-task">Добавить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ Bottom Navigation ═══════ -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-view="tasks">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        <span>Задачи</span>
+      </button>
+      <button class="nav-item nav-fab" id="btn-add-task" aria-label="Добавить">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button class="nav-item" data-view="history">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>История</span>
+      </button>
+    </nav>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
