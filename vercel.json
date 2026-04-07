@@ -1,5 +1,12 @@
 {
   "rewrites": [
-    { "source": "/api/bot", "destination": "/api/bot" }
+    { "source": "/api/bot", "destination": "/api/bot" },
+    { "source": "/api/cron", "destination": "/api/cron" }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "0 7 * * *"
+    }
   ]
 }
